@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bestie Battle: Summer Edition</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;700&family=Space+Grotesk:wght@400;600;700&display=swap');
+
+  :root {
+    --navy: #0A0E2E;
+    --pink: #FF2D9B;
+    --aqua: #00D4FF;
+    --yellow: #FFD700;
+    --purple: #A855F7;
+    --orange: #FF9500;
+    --white: #FFFFFF;
+    --card-bg: #131740;
+    --soft: #1C2050;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .screen { display: none; min-height: 100vh; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+  .screen.active { display: flex; }
+
+  /* ══ SETUP SCREEN ══ */
+  #setup-screen { background: radial-gradient(ellipse at 50% 0%, #1a1060 0%, var(--navy) 70%); gap: 24px; }
+
+  .logo-block { text-align: center; }
+  .logo-top {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(52px, 14vw, 100px);
+    line-height: 0.88;
+    background: linear-gradient(135deg, var(--pink), var(--aqua));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    letter-spacing: 2px;
+  }
+  .logo-sub { font-family: 'Space Grotesk', sans-serif; font-size: clamp(13px, 3vw, 17px); letter-spacing: 6px; text-transform: uppercase; color: var(--yellow); margin-top: 4px; }
+  .logo-edition { font-family: 'Space Grotesk', sans-serif; font-size: clamp(10px, 2vw, 13px); letter-spacing: 4px; text-transform: uppercase; color: rgba(255,255,255,0.4); margin-top: 3px; }
+
+  .setup-box { background: var(--card-bg); border: 1px solid rgba(0,212,255,0.2); border-radius: 20px; padding: 26px 22px; width: 100%; max-width: 460px; }
+  .setup-box h2 { font-family: 'Space Grotesk', sans-serif; font-size: 13px; letter-spacing: 3px; text-transform: uppercase; color: var(--aqua); margin-bottom: 6px; }
+  .setup-hint { font-size: 12px; color: rgba(255,255,255,0.35); margin-bottom: 18px; line-height: 1.5; }
+
+  .player-inputs { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .player-row { display: flex; align-items: center; gap: 10px; }
+  .player-num { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--pink); width: 22px; flex-shrink: 0; }
+  .player-row input { flex: 1; background: var(--soft); border: 1px solid rgba(255,255,255,0.1); border-radius: 10px; padding: 11px 14px; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 15px; outline: none; transition: border-color 0.2s; }
+  .player-row input:focus { border-color: var(--aqua); }
+  .player-row input::placeholder { color: rgba(255,255,255,0.28); }
+  .remove-btn { background: none; border: none; color: rgba(255,255,255,0.22); font-size: 16px; cursor: pointer; padding: 4px; transition: color 0.2s; }
+  .remove-btn:hover { color: var(--pink); }
+
+  .add-player-btn { background: none; border: 1px dashed rgba(0,212,255,0.35); border-radius: 10px; padding: 10px; color: var(--aqua); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; width: 100%; transition: all 0.2s; margin-bottom: 16px; }
+  .add-player-btn:hover { border-color: var(--aqua); background: rgba(0,212,255,0.05); }
+
+  .rounds-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 15px; background: var(--soft); border-radius: 12px; margin-bottom: 18px; }
+  .rounds-label { font-family: 'Space Grotesk', sans-serif; font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.5); }
+  .rounds-sub { font-size: 11px; color: rgba(255,255,255,0.28); margin-top: 2px; }
+  .rounds-controls { display: flex; align-items: center; gap: 12px; }
+  .rounds-btn { background: var(--card-bg); border: 1px solid rgba(255,255,255,0.13); border-radius: 8px; width: 30px; height: 30px; color: var(--white); font-size: 17px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.2s; }
+  .rounds-btn:hover { border-color: var(--yellow); color: var(--yellow); }
+  #rounds-display { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--yellow); min-width: 28px; text-align: center; }
+
+  .btn-row { display: flex; gap: 10px; }
+  .how-btn { flex: 0 0 auto; padding: 17px 18px; background: var(--soft); border: 1px solid rgba(0,212,255,0.3); border-radius: 14px; color: var(--aqua); font-family: 'Space Grotesk', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; }
+  .how-btn:hover { background: rgba(0,212,255,0.08); }
+  .start-btn { flex: 1; padding: 17px; background: linear-gradient(135deg, var(--pink), #c41a7a); border: none; border-radius: 14px; color: var(--white); font-family: 'Bebas Neue', sans-serif; font-size: 21px; letter-spacing: 3px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 22px rgba(255,45,155,0.35); }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(255,45,155,0.5); }
+
+  /* ══ HOW TO PLAY SCREEN ══ */
+  #howto-screen { background: radial-gradient(ellipse at 50% 0%, #0d1545 0%, var(--navy) 65%); justify-content: flex-start; padding: 28px 20px; gap: 0; overflow-y: auto; }
+
+  .howto-header { text-align: center; margin-bottom: 28px; width: 100%; max-width: 520px; }
+  .howto-header h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(32px, 8vw, 52px); background: linear-gradient(135deg, var(--yellow), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .howto-header p { font-size: 13px; color: rgba(255,255,255,0.45); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+
+  .howto-box { background: var(--card-bg); border-radius: 18px; padding: 22px 20px; width: 100%; max-width: 520px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.06); }
+  .howto-box h3 { font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px; }
+  .howto-box h3.pink { color: var(--pink); }
+  .howto-box h3.aqua { color: var(--aqua); }
+  .howto-box h3.yellow { color: var(--yellow); }
+  .howto-box h3.purple { color: var(--purple); }
+
+  .step-list { display: flex; flex-direction: column; gap: 10px; }
+  .step-item { display: flex; gap: 14px; align-items: flex-start; }
+  .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 22px; color: var(--pink); line-height: 1; flex-shrink: 0; width: 20px; }
+  .step-text { font-size: 14px; line-height: 1.55; color: rgba(255,255,255,0.82); }
+  .step-text strong { color: var(--white); }
+
+  .card-types-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .type-chip { background: var(--soft); border-radius: 10px; padding: 10px 12px; display: flex; align-items: center; gap: 9px; }
+  .type-chip .chip-icon { font-size: 20px; }
+  .type-chip .chip-info {}
+  .type-chip .chip-name { font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; }
+  .type-chip .chip-desc { font-size: 11px; color: rgba(255,255,255,0.4); margin-top: 1px; }
+
+  .rule-list { display: flex; flex-direction: column; gap: 8px; }
+  .rule-item { font-size: 13px; color: rgba(255,255,255,0.72); line-height: 1.5; padding-left: 16px; position: relative; }
+  .rule-item::before { content: '–'; position: absolute; left: 0; color: var(--aqua); }
+
+  .back-btn { width: 100%; max-width: 520px; padding: 16px; background: var(--soft); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; color: rgba(255,255,255,0.6); font-family: 'Space Grotesk', sans-serif; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 6px; margin-bottom: 24px; }
+  .back-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.25); }
+
+  /* ══ GAME SCREEN ══ */
+  #game-screen { background: radial-gradient(ellipse at 50% 100%, #0d1545 0%, var(--navy) 60%); justify-content: space-between; padding: 18px 16px 20px; gap: 12px; }
+
+  .game-header { width: 100%; display: flex; align-items: center; justify-content: space-between; max-width: 600px; }
+  .game-logo { font-family: 'Bebas Neue', sans-serif; font-size: 20px; background: linear-gradient(135deg, var(--pink), var(--aqua)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .round-counter { font-family: 'Space Grotesk', sans-serif; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.38); }
+  .round-counter span { color: var(--yellow); font-weight: 700; }
+
+  /* CARD */
+  .card-area { flex: 1; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 600px; }
+
+  .challenge-card { width: 100%; background: var(--card-bg); border-radius: 22px; padding: 30px 24px 24px; text-align: center; border: 1px solid rgba(255,255,255,0.07); box-shadow: 0 20px 60px rgba(0,0,0,0.5); position: relative; overflow: hidden; }
+  .challenge-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--card-accent, linear-gradient(90deg,var(--pink),var(--aqua))); }
+
+  .card-type-badge { display: inline-block; font-family: 'Space Grotesk', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; border-radius: 20px; padding: 4px 13px; margin-bottom: 16px; }
+  .card-icon { font-size: 48px; margin-bottom: 14px; display: block; line-height: 1; }
+  .card-text { font-family: 'Space Grotesk', sans-serif; font-size: clamp(17px, 4.5vw, 24px); font-weight: 600; line-height: 1.45; color: var(--white); margin-bottom: 18px; }
+
+  .card-instruction { background: rgba(255,255,255,0.04); border-radius: 10px; padding: 11px 14px; font-size: 12px; color: rgba(255,255,255,0.5); line-height: 1.55; text-align: left; }
+  .card-instruction strong { color: rgba(255,255,255,0.75); }
+
+  /* SCOREBOARD */
+  .scoreboard { width: 100%; max-width: 600px; background: var(--card-bg); border-radius: 14px; padding: 14px; border: 1px solid rgba(255,255,255,0.05); }
+  .score-header { font-family: 'Space Grotesk', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 10px; text-align: center; }
+  .players-grid { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; }
+
+  .player-chip { display: flex; align-items: center; gap: 7px; background: var(--soft); border: 1px solid rgba(255,255,255,0.07); border-radius: 9px; padding: 7px 11px; cursor: pointer; transition: all 0.2s; min-width: 90px; }
+  .player-chip:hover { border-color: var(--yellow); transform: translateY(-1px); }
+  .player-chip.awarding { border-color: var(--yellow); background: rgba(255,215,0,0.1); animation: chipPulse 0.35s ease; }
+  @keyframes chipPulse { 0%{transform:scale(1)} 50%{transform:scale(1.06)} 100%{transform:scale(1)} }
+
+  .player-name { font-family: 'DM Sans', sans-serif; font-size: 12px; font-weight: 500; color: var(--white); max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .player-score { font-family: 'Bebas Neue', sans-serif; font-size: 20px; color: var(--yellow); min-width: 18px; text-align: right; }
+
+  /* BOTTOM ACTIONS */
+  .game-actions { width: 100%; max-width: 600px; display: flex; gap: 9px; }
+  .next-btn { flex: 1; padding: 16px; background: linear-gradient(135deg, var(--pink), #c41a7a); border: none; border-radius: 13px; color: var(--white); font-family: 'Bebas Neue', sans-serif; font-size: 19px; letter-spacing: 3px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 18px rgba(255,45,155,0.3); }
+  .next-btn:hover { transform: translateY(-2px); }
+  .memory-btn { padding: 16px 16px; background: var(--card-bg); border: 1px solid rgba(0,212,255,0.28); border-radius: 13px; color: var(--aqua); font-family: 'Space Grotesk', sans-serif; font-size: 12px; font-weight: 600; letter-spacing: 1px; cursor: pointer; transition: all 0.2s; white-space: nowrap; }
+  .memory-btn:hover { border-color: var(--aqua); background: rgba(0,212,255,0.07); }
+
+  /* ══ MEMORY OVERLAY ══ */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 100; align-items: center; justify-content: center; padding: 24px; }
+  .overlay.active { display: flex; }
+
+  .memory-card { background: var(--card-bg); border: 1px solid rgba(0,212,255,0.28); border-radius: 22px; padding: 32px 24px; max-width: 460px; width: 100%; text-align: center; }
+  .memory-card h3 { font-family: 'Bebas Neue', sans-serif; font-size: 30px; background: linear-gradient(135deg, var(--aqua), var(--yellow)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; margin-bottom: 4px; }
+  .memory-card p.sub { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 22px; }
+  .memory-prompt { font-family: 'Space Grotesk', sans-serif; font-size: 18px; font-weight: 600; color: var(--white); line-height: 1.5; margin-bottom: 10px; }
+  .memory-note { font-size: 12px; color: rgba(255,255,255,0.38); margin-bottom: 26px; line-height: 1.5; }
+  .memory-actions { display: flex; gap: 9px; }
+  .memory-next-btn { flex: 1; padding: 14px; background: linear-gradient(135deg, var(--aqua), #0099bb); border: none; border-radius: 11px; color: var(--navy); font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 2px; cursor: pointer; }
+  .memory-close-btn { padding: 14px 18px; background: var(--soft); border: 1px solid rgba(255,255,255,0.1); border-radius: 11px; color: rgba(255,255,255,0.45); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; }
+  .memory-close-btn:hover { color: var(--white); }
+
+  /* ══ WIN SCREEN ══ */
+  #win-screen { background: radial-gradient(ellipse at 50% 30%, #2a0a3e 0%, var(--navy) 65%); text-align: center; gap: 12px; }
+  .win-emoji { font-size: 68px; animation: bounce 1s ease infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .win-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(34px, 9vw, 64px); background: linear-gradient(135deg, var(--yellow), var(--pink)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+  .win-name { font-family: 'Bebas Neue', sans-serif; font-size: clamp(26px, 7vw, 48px); color: var(--white); }
+  .win-sub { font-size: 12px; color: rgba(255,255,255,0.35); letter-spacing: 2px; text-transform: uppercase; }
+
+  .final-scores { background: var(--card-bg); border-radius: 18px; padding: 20px; width: 100%; max-width: 380px; }
+  .final-scores h3 { font-family: 'Space Grotesk', sans-serif; font-size: 10px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,0.3); margin-bottom: 14px; }
+  .final-row { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  .final-row:last-child { border-bottom: none; }
+  .final-row.winner { background: rgba(255,215,0,0.05); border-radius: 8px; padding: 9px 8px; margin: 0 -8px; }
+  .final-rank { font-family: 'Bebas Neue', sans-serif; font-size: 18px; color: rgba(255,255,255,0.18); width: 22px; }
+  .final-rank.gold { color: var(--yellow); }
+  .final-name { flex: 1; font-family: 'DM Sans', sans-serif; font-size: 14px; font-weight: 500; padding-left: 10px; }
+  .final-pts { font-family: 'Bebas Neue', sans-serif; font-size: 26px; color: var(--yellow); }
+
+  .win-actions { display: flex; gap: 10px; width: 100%; max-width: 380px; }
+  .play-again-btn { flex: 1; padding: 16px; background: linear-gradient(135deg, var(--pink), #c41a7a); border: none; border-radius: 13px; color: var(--white); font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 3px; cursor: pointer; transition: all 0.2s; box-shadow: 0 4px 20px rgba(255,45,155,0.35); }
+  .play-again-btn:hover { transform: translateY(-2px); }
+  .new-game-btn { padding: 16px 16px; background: var(--soft); border: 1px solid rgba(255,255,255,0.1); border-radius: 13px; color: rgba(255,255,255,0.5); font-family: 'DM Sans', sans-serif; font-size: 13px; cursor: pointer; white-space: nowrap; }
+  .new-game-btn:hover { color: var(--white); }
+
+  /* CONFETTI */
+  .confetti-piece { position: fixed; width: 9px; height: 9px; top: -10px; border-radius: 2px; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(110vh) rotate(720deg); opacity: 0; } }
+
+  @keyframes cardIn { from { opacity: 0; transform: translateY(18px) scale(0.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+  .card-animate { animation: cardIn 0.28s ease forwards; }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap { width: 100%; max-width: 600px; height: 3px; background: rgba(255,255,255,0.07); border-radius: 3px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: linear-gradient(90deg, var(--pink), var(--aqua)); border-radius: 3px; transition: width 0.4s ease; }
+</style>
+</head>
+<body>
+
+<!-- ══ SETUP SCREEN ══ -->
+<div id="setup-screen" class="screen active">
+  <div class="logo-block">
+    <div class="logo-top">Bestie Battle</div>
+    <div class="logo-sub">Summer Edition</div>
+    <div class="logo-edition">Challenge Card Game &bull; Ages 12+</div>
+  </div>
+
+  <div class="setup-box">
+    <h2>Who's playing?</h2>
+    <p class="setup-hint">Type each player's name below. The host runs the screen — everyone else plays. Works great on a TV, projector, or laptop.</p>
+
+    <div class="player-inputs" id="player-inputs">
+      <div class="player-row">
+        <span class="player-num">1</span>
+        <input type="text" placeholder="Player 1 name" maxlength="16">
+      </div>
+      <div class="player-row">
+        <span class="player-num">2</span>
+        <input type="text" placeholder="Player 2 name" maxlength="16">
+      </div>
+      <div class="player-row">
+        <span class="player-num">3</span>
+        <input type="text" placeholder="Player 3 name" maxlength="16">
+        <button class="remove-btn" onclick="removePlayer(this)">&#10005;</button>
+      </div>
+    </div>
+    <button class="add-player-btn" onclick="addPlayer()">+ Add Player (up to 10)</button>
+
+    <div class="rounds-row">
+      <div>
+        <div class="rounds-label">Rounds</div>
+        <div class="rounds-sub">Suggested: 20–25 for a 30-min game</div>
+      </div>
+      <div class="rounds-controls">
+        <button class="rounds-btn" onclick="changeRounds(-5)">&#8722;</button>
+        <span id="rounds-display">20</span>
+        <button class="rounds-btn" onclick="changeRounds(5)">+</button>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="how-btn" onclick="showScreen('howto-screen')">How to Play</button>
+      <button class="start-btn" onclick="startGame()">Start Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HOW TO PLAY SCREEN ══ -->
+<div id="howto-screen" class="screen">
+  <div class="howto-header">
+    <h1>How to Play</h1>
+    <p>Bestie Battle: Summer Edition</p>
+  </div>
+
+  <div class="howto-box" style="max-width:520px;width:100%;">
+    <h3 class="pink">The Goal</h3>
+    <p style="font-size:14px;color:rgba(255,255,255,0.75);line-height:1.6;">Be the player with the most points when the rounds run out. You earn points by winning the group vote after each challenge. Simple.</p>
+  </div>
+
+  <div class="howto-box" style="max-width:520px;width:100%;">
+    <h3 class="aqua">Every Round — Same 4 Steps</h3>
+    <div class="step-list">
+      <div class="step-item"><span class="step-num">1</span><span class="step-text"><strong>Read the card out loud.</strong> The host reads the challenge so everyone hears it at the same time.</span></div>
+      <div class="step-item"><span class="step-num">2</span><span class="step-text"><strong>Everyone participates.</strong> Act it out, answer it, vote, or tell the story — the card tells you exactly what to do.</span></div>
+      <div class="step-item"><span class="step-num">3</span><span class="step-text"><strong>Group vote.</strong> On a count of 3, everyone points at the person who did it best (or the person named in the vote).</span></div>
+      <div class="step-item"><span class="step-num">4</span><span class="step-text"><strong>Award the point.</strong> The host taps that player's name on the scoreboard. Then hit <em>Next Challenge</em>.</span></div>
+    </div>
+  </div>
+
+  <div class="howto-box" style="max-width:520px;width:100%;">
+    <h3 class="yellow">Card Types You Will See</h3>
+    <div class="card-types-grid">
+      <div class="type-chip"><span class="chip-icon">🎭</span><div class="chip-info"><div class="chip-name" style="color:#FF2D9B;">Acting</div><div class="chip-desc">Act it out, freeze the pose</div></div></div>
+      <div class="type-chip"><span class="chip-icon">🗳️</span><div class="chip-info"><div class="chip-name" style="color:#00D4FF;">Vote</div><div class="chip-desc">Point at someone on 3</div></div></div>
+      <div class="type-chip"><span class="chip-icon">⚡</span><div class="chip-info"><div class="chip-name" style="color:#A855F7;">Quick Think</div><div class="chip-desc">Fast answers, 10 seconds</div></div></div>
+      <div class="type-chip"><span class="chip-icon">📖</span><div class="chip-info"><div class="chip-name" style="color:#FFD700;">Story</div><div class="chip-desc">Finish the sentence or scene</div></div></div>
+      <div class="type-chip"><span class="chip-icon">🔮</span><div class="chip-info"><div class="chip-name" style="color:#FF9500;">Prediction</div><div class="chip-desc">Group votes on who it fits</div></div></div>
+    </div>
+  </div>
+
+  <div class="howto-box" style="max-width:520px;width:100%;">
+    <h3 class="purple">A Few Rules</h3>
+    <div class="rule-list">
+      <div class="rule-item">No right or wrong answers — the group vote decides the winner every round.</div>
+      <div class="rule-item">On Vote and Prediction cards, everyone points at the same time on a count of 3. Most fingers wins.</div>
+      <div class="rule-item">On Quick Think cards, the 10-second rule is real. If you stall, you lose the round.</div>
+      <div class="rule-item">Ties are allowed — both players earn a point.</div>
+      <div class="rule-item">The Memory Maker button is a bonus photo challenge — tap it any time between rounds for a group moment. No points, just vibes.</div>
+      <div class="rule-item">After all rounds are played, the player with the most points wins. Tiebreaker: one final challenge card.</div>
+    </div>
+  </div>
+
+  <div class="howto-box" style="max-width:520px;width:100%;border-color:rgba(0,212,255,0.15);">
+    <h3 class="aqua">Projector / TV Setup</h3>
+    <p style="font-size:13px;color:rgba(255,255,255,0.6);line-height:1.65;">Open this on a laptop or tablet and mirror it to the screen. One person acts as host and controls the device. Everyone else faces the screen. The host taps the scoreboard to award points and hits <strong style="color:var(--white);">Next Challenge</strong> to move forward.</p>
+  </div>
+
+  <button class="back-btn" onclick="showScreen('setup-screen')">&#8592; Back to Setup</button>
+</div>
+
+<!-- ══ GAME SCREEN ══ -->
+<div id="game-screen" class="screen">
+  <div class="game-header">
+    <span class="game-logo">Bestie Battle</span>
+    <span class="round-counter">Round <span id="current-round">1</span> of <span id="total-rounds">20</span></span>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+
+  <div class="card-area">
+    <div class="challenge-card" id="challenge-card">
+      <span class="card-type-badge" id="card-badge"></span>
+      <span class="card-icon" id="card-icon">🎭</span>
+      <p class="card-text" id="card-text"></p>
+      <div class="card-instruction" id="card-instruction"></div>
+    </div>
+  </div>
+
+  <div class="scoreboard">
+    <div class="score-header">Tap a name to award +1 point after the group votes</div>
+    <div class="players-grid" id="players-grid"></div>
+  </div>
+
+  <div class="game-actions">
+    <button class="next-btn" id="next-btn" onclick="nextCard()">Next Challenge &#8594;</button>
+    <button class="memory-btn" onclick="showMemoryCard()">&#128247; Memory</button>
+  </div>
+</div>
+
+<!-- ══ MEMORY OVERLAY ══ -->
+<div class="overlay" id="memory-overlay">
+  <div class="memory-card">
+    <h3>Memory Maker</h3>
+    <p class="sub">Bonus Photo Challenge</p>
+    <p class="memory-prompt" id="memory-text"></p>
+    <p class="memory-note">No points — just a group moment. Take the photo, then get back to the game.</p>
+    <div class="memory-actions">
+      <button class="memory-next-btn" onclick="nextMemoryCard()">Another One</button>
+      <button class="memory-close-btn" onclick="closeMemory()">Back to Game</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ WIN SCREEN ══ -->
+<div id="win-screen" class="screen">
+  <div class="win-emoji">&#127881;</div>
+  <div class="win-title">Winner!</div>
+  <div class="win-name" id="win-name"></div>
+  <div class="win-sub">Final Scoreboard</div>
+
+  <div class="final-scores">
+    <h3>Results</h3>
+    <div id="final-scores-list"></div>
+  </div>
+
+  <div class="win-actions">
+    <button class="play-again-btn" onclick="playAgain()">Play Again</button>
+    <button class="new-game-btn" onclick="showScreen('setup-screen')">New Game</button>
+  </div>
+</div>
+
+<script>
+// ══ CARD DATA — 50 CARDS ══
+// Instructions are shown on-card so players always know what to do.
+
+const cards = [
+
+  // SECTION 1: HIGH-ENERGY START (12 cards) — Acting / Chaos
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like your ice cream just fell in slow motion.",
+    instruction:"<strong>Act it out.</strong> Everyone performs at the same time. Group votes for the most dramatic reaction. Most fingers wins." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You just stepped outside and the sun is personally attacking you — react.",
+    instruction:"<strong>Act it out.</strong> No talking required — just the reaction. Group votes for the best performance." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Your flip-flop breaks in public. Show exactly what happens next.",
+    instruction:"<strong>Act it out.</strong> Include the walk, the face, and the aftermath. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"A seagull just stole your food. Act out the entire situation.",
+    instruction:"<strong>Act it out.</strong> You can add sound effects. Group votes for the most convincing reaction." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You just found out summer ends tomorrow. Panic.",
+    instruction:"<strong>Act it out.</strong> Slow motion is allowed. Group votes for the most believable spiral." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You sat on a burning hot car seat in 100-degree heat. React dramatically.",
+    instruction:"<strong>Act it out.</strong> Everyone goes at the same time. Group votes for the funniest reaction." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Your phone just died at the beach. Show your full reaction.",
+    instruction:"<strong>Act it out.</strong> Include the moment it dies and what you do next. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You forgot sunscreen and now regret every single life choice. Act it out.",
+    instruction:"<strong>Act it out.</strong> Sell the regret. Group votes for the most dramatic performance." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You dropped your drink at the pool — slow motion reaction.",
+    instruction:"<strong>Act it out in slow motion.</strong> Everything must happen at half speed. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You just realized you packed absolutely nothing for vacation.",
+    instruction:"<strong>Act it out.</strong> Show the moment you open the bag. Group votes for the best reaction." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"The group trip just got canceled last minute. React.",
+    instruction:"<strong>Act it out.</strong> Show your first reaction, then what you do 5 seconds later. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You got locked out of the house in the middle of summer heat. Act it out.",
+    instruction:"<strong>Act it out.</strong> Include knocking, waiting, and the moment you give up. Group votes." },
+
+  // SECTION 2: QUICK CHAOS + VOTING (14 cards)
+  { type:"Quick Think", icon:"⚡", color:"#A855F7", accent:"linear-gradient(90deg,#A855F7,#7c3aed)",
+    text:"Name 5 things you bring to the beach. You have 10 seconds.",
+    instruction:"<strong>Quick Think — 10 seconds.</strong> Go one player at a time starting from the left. First person to blank loses. Group votes for the best list." },
+
+  { type:"Quick Think", icon:"⚡", color:"#A855F7", accent:"linear-gradient(90deg,#A855F7,#7c3aed)",
+    text:"Name 3 things that ruin summer instantly.",
+    instruction:"<strong>Quick Think.</strong> Each player gives their 3 answers. Group votes for the most relatable list." },
+
+  { type:"Quick Think", icon:"⚡", color:"#A855F7", accent:"linear-gradient(90deg,#A855F7,#7c3aed)",
+    text:"Name 5 summer snacks. You have 10 seconds.",
+    instruction:"<strong>Quick Think — 10 seconds.</strong> Basic answers can be vetoed by the group. Best list wins the vote." },
+
+  { type:"Quick Think", icon:"⚡", color:"#A855F7", accent:"linear-gradient(90deg,#A855F7,#7c3aed)",
+    text:"Name 3 excuses to leave a pool party early. They must sound believable.",
+    instruction:"<strong>Quick Think.</strong> Everyone gives their 3 excuses. Group votes for the most convincing." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who in this group would get sunburned first and deny it?",
+    instruction:"<strong>Group Vote.</strong> Everyone points on a count of 3. Most fingers wins the round. Ties = everyone with fingers pointed earns a point." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would lose their phone at the beach?",
+    instruction:"<strong>Group Vote.</strong> Point at someone on 3. No changing your answer once you point. Most fingers wins." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would survive a road trip the longest without complaining?",
+    instruction:"<strong>Group Vote.</strong> Everyone points on 3. The person with the most fingers pointed at them wins the round." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would spend all their vacation money on snacks by day one?",
+    instruction:"<strong>Group Vote.</strong> Point on 3. Most fingers wins. If it's you, you still earn the point." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would fall asleep first at a sleepover?",
+    instruction:"<strong>Group Vote.</strong> Point on 3. No hesitating — your first instinct is the answer. Most fingers wins." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would get lost in a mall and not call anyone?",
+    instruction:"<strong>Group Vote.</strong> Everyone points at the same time on 3. Most fingers wins the point." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would post the most summer selfies?",
+    instruction:"<strong>Group Vote.</strong> Point on 3. The person with the most votes earns the point for this round." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would accidentally miss the flight?",
+    instruction:"<strong>Group Vote.</strong> Point at someone on 3. No self-voting allowed. Most fingers wins." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would survive a full week with no WiFi?",
+    instruction:"<strong>Group Vote.</strong> This is a compliment — vote for the one person who could actually do it. Point on 3." },
+
+  { type:"Vote", icon:"🗳️", color:"#00D4FF", accent:"linear-gradient(90deg,#00D4FF,#0099bb)",
+    text:"Who would bring the worst vacation idea that somehow sounds fun?",
+    instruction:"<strong>Group Vote.</strong> Think hard before you point. Everyone goes on 3. Most fingers wins the round." },
+
+  // SECTION 3: PERFORMANCE MOMENTS (12 cards)
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like a lifeguard giving the most dramatic warning in history.",
+    instruction:"<strong>Performance — one at a time.</strong> Each player gets 20 seconds. Group votes for the most convincing lifeguard." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Pretend you are a tourist seeing a beach for the absolute first time.",
+    instruction:"<strong>Performance.</strong> Everyone acts at the same time. Group votes for the most convincing performance." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like you are hosting a chaotic beach reality show and something just went wrong.",
+    instruction:"<strong>Performance — one at a time.</strong> Each player has 20 seconds. Include drama, commentary, and at least one panic. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like you just saw something shocking at the pool — in slow motion.",
+    instruction:"<strong>Performance in slow motion.</strong> Everything must be slowed down. Group votes for the most dramatic slow-motion reaction." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Pretend you are arguing with a seagull over your last chip. The seagull is winning.",
+    instruction:"<strong>Performance.</strong> Voice both sides if you want. Group votes for the most committed performance." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like you are the main character in a dramatic summer movie. Make it a moment.",
+    instruction:"<strong>Performance — one at a time.</strong> 20 seconds each. Group votes for who sold it best." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like you just won $1,000 at the pool. Give the full reaction and acceptance speech.",
+    instruction:"<strong>Performance.</strong> Include the initial reaction and the speech. Group votes for the most entertaining winner." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"You are a dramatic weather reporter announcing the most chaotic summer day ever.",
+    instruction:"<strong>Performance — one at a time.</strong> 20 seconds per player. Include at least one urgent warning. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like your crush just showed up unexpectedly at the beach. React.",
+    instruction:"<strong>Performance.</strong> Everyone reacts at the same time. Group votes for the most realistic response." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Act like you are the last person picked for beach volleyball. Commit to the emotion.",
+    instruction:"<strong>Performance.</strong> Show the walk of shame and whatever happens next. Group votes for the most relatable reaction." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Pretend you are a luxury influencer on vacation — but you are clearly broke.",
+    instruction:"<strong>Performance — one at a time.</strong> 20 seconds per player. The contrast is the joke. Group votes." },
+
+  { type:"Acting", icon:"🎭", color:"#FF2D9B", accent:"linear-gradient(90deg,#FF2D9B,#c41a7a)",
+    text:"Narrate one person in the group like you are filming a nature documentary about them.",
+    instruction:"<strong>Performance — one at a time.</strong> Pick any player and narrate them for 20 seconds. The person being narrated just acts naturally. Group votes for the funniest narration." },
+
+  // SECTION 4: STORY + SCENARIO (8 cards)
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"The worst vacation ever started when...",
+    instruction:"<strong>Story — one at a time.</strong> Each player completes the sentence and keeps going for 20 seconds. Group votes for the most dramatic story." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"We got stuck on a road trip and then...",
+    instruction:"<strong>Story chain.</strong> One player starts, the next picks up where they left off. Each player adds one sentence. Group votes for the best ending." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"The sleepover went completely wrong when...",
+    instruction:"<strong>Story — one at a time.</strong> Each player finishes the sentence and adds at least two more details. Group votes for the most believable disaster." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"If this group got stranded on an island, what would happen in the first 10 minutes?",
+    instruction:"<strong>Group Story.</strong> Go around the circle — each player adds one thing that would happen. After one full round, group votes for the most accurate prediction." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"The most chaotic beach day would include at least three things that went wrong. Name them.",
+    instruction:"<strong>Story — one at a time.</strong> Each player names three disasters. Group votes for the most chaotic scenario." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"We all lost our phones at the beach at the same time. What happens next?",
+    instruction:"<strong>Story chain.</strong> Each player adds one sentence in order. First player starts, last player ends it. Group votes for the best ending." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"If summer had a villain, who or what would it be — and what is its evil plan?",
+    instruction:"<strong>Story — one at a time.</strong> Each player pitches their summer villain. Group votes for the most creative answer." },
+
+  { type:"Story", icon:"📖", color:"#FFD700", accent:"linear-gradient(90deg,#FFD700,#cc9900)",
+    text:"The weirdest thing that could happen at a pool party is...",
+    instruction:"<strong>Story — one at a time.</strong> No repeats allowed. Each player finishes the sentence with something different. Group votes for the wildest answer." },
+
+  // SECTION 5: LIGHT PREDICTION END GAME (4 cards)
+  { type:"Prediction", icon:"🔮", color:"#FF9500", accent:"linear-gradient(90deg,#FF9500,#cc7700)",
+    text:"Who will have the most chaotic summer story to tell when this is over?",
+    instruction:"<strong>Prediction Vote.</strong> Everyone points on 3. No self-votes. The person with the most fingers pointed at them earns the point." },
+
+  { type:"Prediction", icon:"🔮", color:"#FF9500", accent:"linear-gradient(90deg,#FF9500,#cc7700)",
+    text:"Who will spend the most money this summer and have nothing to show for it?",
+    instruction:"<strong>Prediction Vote.</strong> Point on 3. Be honest — the funniest answer is usually the right one. Most fingers wins." },
+
+  { type:"Prediction", icon:"🔮", color:"#FF9500", accent:"linear-gradient(90deg,#FF9500,#cc7700)",
+    text:"Who in this group will have a summer crush story they will not stop talking about?",
+    instruction:"<strong>Prediction Vote.</strong> Everyone points at the same time on 3. Most fingers earns the point." },
+
+  { type:"Prediction", icon:"🔮", color:"#FF9500", accent:"linear-gradient(90deg,#FF9500,#cc7700)",
+    text:"Who will tell the wildest story when school or work starts back up?",
+    instruction:"<strong>Prediction Vote.</strong> Point on 3. The person named the most wins the round and takes the point." }
+];
+
+const memoryCards = [
+  "Take a group photo that looks like a failed family vacation. Everyone commit to the vibe.",
+  "Take a picture that could be the cover of a summer album. Title it out loud first.",
+  "Recreate your most embarrassing school photo — same energy, same expression.",
+  "Create a fake movie poster with your friend group right now. Strike the pose.",
+  "Take a photo that tells the story of your summer in one image. No words allowed.",
+  "Pose like you are in a luxury beach commercial — but you are clearly not at a beach.",
+  "Take a group reaction shot like something just went very wrong. Everyone sells it.",
+  "Create your best 'we survived this summer' photo. Make it iconic."
+];
+
+// ══ STATE ══
+let players = [];
+let scores = [];
+let totalRounds = 20;
+let currentRound = 0;
+let shuffledCards = [];
+let memoryIndex = 0;
+let shuffledMemory = [];
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ══ SETUP ══
+let playerCount = 3;
+
+function addPlayer() {
+  if (playerCount >= 10) return;
+  playerCount++;
+  const container = document.getElementById('player-inputs');
+  const row = document.createElement('div');
+  row.className = 'player-row';
+  row.innerHTML = `
+    <span class="player-num">${playerCount}</span>
+    <input type="text" placeholder="Player ${playerCount} name" maxlength="16">
+    <button class="remove-btn" onclick="removePlayer(this)">&#10005;</button>
+  `;
+  container.appendChild(row);
+}
+
+function removePlayer(btn) {
+  btn.closest('.player-row').remove();
+  document.querySelectorAll('.player-row').forEach((r, i) => {
+    r.querySelector('.player-num').textContent = i + 1;
+    r.querySelector('input').placeholder = `Player ${i + 1} name`;
+  });
+  playerCount = document.querySelectorAll('.player-row').length;
+}
+
+function changeRounds(delta) {
+  totalRounds = Math.max(10, Math.min(50, totalRounds + delta));
+  document.getElementById('rounds-display').textContent = totalRounds;
+}
+
+function startGame() {
+  const inputs = document.querySelectorAll('#player-inputs input');
+  players = [];
+  inputs.forEach((inp, i) => { players.push(inp.value.trim() || `Player ${i + 1}`); });
+  if (players.length < 2) { alert('Add at least 2 players to start.'); return; }
+
+  scores = new Array(players.length).fill(0);
+  shuffledCards = shuffle(cards);
+  shuffledMemory = shuffle(memoryCards);
+  currentRound = 0;
+  memoryIndex = 0;
+
+  buildScoreboard();
+  showCard();
+  showScreen('game-screen');
+}
+
+function buildScoreboard() {
+  const grid = document.getElementById('players-grid');
+  grid.innerHTML = '';
+  players.forEach((name, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'player-chip';
+    chip.id = `chip-${i}`;
+    chip.onclick = () => awardPoint(i);
+    chip.innerHTML = `<span class="player-name">${name}</span><span class="player-score" id="score-${i}">0</span>`;
+    grid.appendChild(chip);
+  });
+}
+
+function awardPoint(i) {
+  scores[i]++;
+  document.getElementById(`score-${i}`).textContent = scores[i];
+  const chip = document.getElementById(`chip-${i}`);
+  chip.classList.add('awarding');
+  setTimeout(() => chip.classList.remove('awarding'), 400);
+}
+
+// ══ GAME ══
+function showCard() {
+  if (currentRound >= totalRounds || currentRound >= shuffledCards.length) { endGame(); return; }
+
+  const card = shuffledCards[currentRound];
+  const el = document.getElementById('challenge-card');
+
+  el.style.setProperty('--card-accent', card.accent);
+
+  const badge = document.getElementById('card-badge');
+  badge.textContent = card.type;
+  badge.style.color = card.color;
+  badge.style.borderColor = card.color + '55';
+  badge.style.background = card.color + '18';
+
+  document.getElementById('card-icon').textContent = card.icon;
+  document.getElementById('card-text').textContent = card.text;
+  document.getElementById('card-instruction').innerHTML = card.instruction;
+
+  document.getElementById('current-round').textContent = currentRound + 1;
+  document.getElementById('total-rounds').textContent = totalRounds;
+
+  const pct = ((currentRound + 1) / totalRounds) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  el.classList.remove('card-animate');
+  void el.offsetWidth;
+  el.classList.add('card-animate');
+
+  document.getElementById('next-btn').textContent =
+    currentRound >= totalRounds - 1 ? 'See Results' : 'Next Challenge \u2192';
+}
+
+function nextCard() { currentRound++; showCard(); }
+
+// ══ MEMORY ══
+function showMemoryCard() {
+  document.getElementById('memory-text').textContent = shuffledMemory[memoryIndex % shuffledMemory.length];
+  document.getElementById('memory-overlay').classList.add('active');
+}
+function nextMemoryCard() {
+  memoryIndex++;
+  document.getElementById('memory-text').textContent = shuffledMemory[memoryIndex % shuffledMemory.length];
+}
+function closeMemory() { document.getElementById('memory-overlay').classList.remove('active'); }
+
+// ══ WIN ══
+function endGame() {
+  const sorted = players.map((name, i) => ({ name, score: scores[i] })).sort((a, b) => b.score - a.score);
+  document.getElementById('win-name').textContent = sorted[0].name;
+
+  const list = document.getElementById('final-scores-list');
+  list.innerHTML = '';
+  sorted.forEach((p, i) => {
+    const row = document.createElement('div');
+    row.className = 'final-row' + (i === 0 ? ' winner' : '');
+    row.innerHTML = `<span class="final-rank ${i === 0 ? 'gold' : ''}">${i + 1}</span><span class="final-name">${p.name}</span><span class="final-pts">${p.score}</span>`;
+    list.appendChild(row);
+  });
+
+  showScreen('win-screen');
+  launchConfetti();
+}
+
+function launchConfetti() {
+  const colors = ['#FF2D9B','#00D4FF','#FFD700','#A855F7','#FF9500','#fff'];
+  for (let i = 0; i < 90; i++) {
+    setTimeout(() => {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = colors[Math.floor(Math.random() * colors.length)];
+      el.style.width = (Math.random() * 8 + 5) + 'px';
+      el.style.height = (Math.random() * 8 + 5) + 'px';
+      el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+      el.style.animationDuration = (Math.random() * 2 + 2) + 's';
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 4500);
+    }, i * 35);
+  }
+}
+
+function playAgain() {
+  scores = new Array(players.length).fill(0);
+  shuffledCards = shuffle(cards);
+  currentRound = 0;
+  buildScoreboard();
+  showCard();
+  showScreen('game-screen');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+</script>
+</body>
+</html>
